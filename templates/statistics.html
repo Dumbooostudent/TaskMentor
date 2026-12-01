@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>Statistics | TaskMentor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+<div class="inner-page-wrap">
+
+    <div class="inner-page-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span> TaskMentor
+        </a>
+        {% include '_header_actions.html' %}
+    </div>
+
+    <section class="page-intro">
+        <p class="eyebrow">YOUR PERFORMANCE</p>
+        <h1>Statistics</h1>
+        <p class="muted">Understand your progress and productivity.</p>
+    </section>
+
+    <!-- Overview cards -->
+    <div class="stats-grid tm-stat-overview">
+
+        <article class="panel stat-card">
+            <p class="muted">Total tasks</p>
+            <h2>{{ total }}</h2>
+            <span class="tm-stat-icon">▤</span>
+        </article>
+
+        <article class="panel stat-card">
+            <p class="muted">Completed</p>
+            <h2>{{ completed }}</h2>
+            <span class="tm-stat-caption">Tasks finished</span>
+        </article>
+
+        <article class="panel stat-card">
+            <p class="muted">Pending</p>
+            <h2>{{ pending }}</h2>
+            <span class="tm-stat-caption">Still to do</span>
+        </article>
+
+        <article class="panel stat-card">
+            <p class="muted">Completion rate</p>
+            <h2>{{ monthly_progress }}%</h2>
+            <span class="tm-stat-caption">Overall progress</span>
+        </article>
+
+    </div>
+
+    <!-- Weekly productivity -->
+    <section class="panel tm-stat-section">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">LAST SEVEN DAYS</p>
+                <h2>Weekly completed tasks</h2>
+                <p class="muted">Your daily task completion activity.</p>
+            </div>
+        </div>
+
+        <div class="weekly-chart statistics-chart tm-weekly-chart">
+
+            {% for day in range(7) %}
+                <div class="chart-column">
+
+                    <div class="bar-area">
+                        <div
+                            class="chart-bar"
+                            style="height: {{ [((weekly_values[day] / weekly_max * 130) if weekly_max else 8)|int, 8]|max }}px">
+                        </div>
+                    </div>
+
+                    <small>{{ weekly_labels[day] }}</small>
+                    <strong>{{ weekly_values[day] }}</strong>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="statistics-progress">
+            <div class="project-progress-label">
+                <span>Overall completion</span>
+                <strong>{{ monthly_progress }}%</strong>
+            </div>
+
+            <div class="overview-line">
+                <span style="width: {{ monthly_progress }}%"></span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Priority breakdown -->
+    <section class="panel tm-stat-section">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">TASK ORGANIZATION</p>
+                <h2>Priority breakdown</h2>
+                <p class="muted">See how your tasks are distributed.</p>
+            </div>
+        </div>
+
+        {% for priority in ['High', 'Medium', 'Low'] %}
+
+            {% set count = priority_counts[priority] %}
+            {% set percentage = (count / total * 100)|round|int if total else 0 %}
+
+            <div class="tm-breakdown-item">
+
+                <div class="tm-breakdown-label">
+                    <span class="tm-priority-dot tm-dot-{{ priority|lower }}"></span>
+                    <strong>{{ priority }} priority</strong>
+                    <span>{{ count }} tasks</span>
+                </div>
+
+                <div class="tm-breakdown-track">
+                    <div
+                        class="tm-breakdown-fill tm-fill-{{ priority|lower }}"
+                        style="width: {{ percentage }}%">
+                    </div>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- Category breakdown -->
+    <section class="panel tm-stat-section">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">YOUR WORK</p>
+                <h2>Category breakdown</h2>
+                <p class="muted">Tasks grouped by their categories.</p>
+            </div>
+        </div>
+
+        {% for category in category_stats %}
+
+            <div class="tm-category-row">
+
+                <div class="tm-category-info">
+                    <strong>{{ category.name }}</strong>
+                    <span>{{ category.count }} tasks · {{ category.percentage }}%</span>
+                </div>
+
+                <div class="tm-breakdown-track">
+                    <div
+                        class="tm-breakdown-fill tm-category-fill"
+                        style="width: {{ category.percentage }}%">
+                    </div>
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="tm-stat-empty">
+                <p>No category data available yet.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    <a class="cancel-link" href="{{ url_for('home') }}">
+        ← Back to dashboard
+    </a>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+
+    <title>Calendar | TaskMentor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+
+<div class="inner-page-wrap">
+
+    <!-- Header -->
+    <div class="inner-page-header">
+
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span>
+            TaskMentor
+        </a>
+
+        {% include '_header_actions.html' %}
+
+    </div>
+
+
+    <!-- Page Introduction -->
+    <section class="page-intro">
+
+        <p class="eyebrow">PLAN YOUR TIME</p>
+
+        <h1>Calendar</h1>
+
+        <p class="muted">
+            Your tasks and their due dates.
+        </p>
+
+    </section>
+
+
+    <!-- Monthly Calendar -->
+    <section class="panel tm-calendar-panel">
+
+        <div class="tm-calendar-heading">
+
+            <div>
+                <p class="eyebrow">YOUR SCHEDULE</p>
+                <h2 id="calendarMonth"></h2>
+            </div>
+
+            <div class="tm-calendar-navigation">
+
+                <button type="button"
+                        id="previousMonth"
+                        aria-label="Previous month">
+                    ‹
+                </button>
+
+                <button type="button"
+                        id="currentMonth">
+                    Today
+                </button>
+
+                <button type="button"
+                        id="nextMonth"
+                        aria-label="Next month">
+                    ›
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Priority Legend -->
+        <div class="tm-calendar-legend">
+
+            <span>
+                <i class="tm-dot high"></i>
+                High
+            </span>
+
+            <span>
+                <i class="tm-dot medium"></i>
+                Medium
+            </span>
+
+            <span>
+                <i class="tm-dot low"></i>
+                Low
+            </span>
+
+        </div>
+
+
+        <!-- Weekday Headings -->
+        <div class="tm-calendar-grid tm-weekdays">
+
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+            <div>Sun</div>
+
+        </div>
+
+
+        <!-- Calendar Date Cells -->
+        <div id="calendarDates"
+             class="tm-calendar-grid tm-calendar-dates">
+        </div>
+
+    </section>
+
+
+    <!-- Tasks for Selected Date -->
+    <section class="panel tm-selected-panel">
+
+        <div class="tm-section-heading">
+
+            <div>
+                <p class="eyebrow">SELECTED DATE</p>
+
+                <h2 id="selectedDateTitle">
+                    Choose a date
+                </h2>
+            </div>
+
+        </div>
+
+        <div id="selectedDateTasks"
+             class="simple-list">
+
+            <p class="empty-small">
+                Select a date to see its tasks.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Quick Add Task -->
+    <section class="panel tm-quick-add">
+
+        <div class="tm-section-heading">
+
+            <div>
+                <p class="eyebrow">QUICK ACTION</p>
+                <h2>Add a Calendar Task</h2>
+            </div>
+
+        </div>
+
+
+        <form action="{{ url_for('add') }}"
+              method="POST"
+              class="tm-calendar-form">
+
+            <input type="text"
+                   name="title"
+                   placeholder="Enter task name..."
+                   required>
+
+            <select name="priority">
+
+                <option value="High">
+                    High Priority
+                </option>
+
+                <option value="Medium" selected>
+                    Medium Priority
+                </option>
+
+                <option value="Low">
+                    Low Priority
+                </option>
+
+            </select>
+
+            <input type="date"
+                   name="due_date"
+                   id="calendarTaskDate"
+                   required>
+
+            <button type="submit"
+                    class="primary-button">
+                + Add Task
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Back to Dashboard -->
+    <a class="cancel-link"
+       href="{{ url_for('home') }}">
+        ← Back to dashboard
+    </a>
+
+</div>
+
+
+<!-- Theme Script -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+
+<!-- Calendar JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Tasks received from Flask
+    const rawTasks = {{ tasks_by_date | tojson }};
+
+    const monthTitle = document.getElementById("calendarMonth");
+    const calendarDates = document.getElementById("calendarDates");
+    const selectedDateTitle = document.getElementById("selectedDateTitle");
+    const selectedDateTasks = document.getElementById("selectedDateTasks");
+    const taskDateInput = document.getElementById("calendarTaskDate");
+
+    // Today's date
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let displayedYear = today.getFullYear();
+    let displayedMonth = today.getMonth();
+
+    let selectedDate = formatDate(today);
+
+
+    // Convert date into YYYY-MM-DD format
+    function formatDate(date) {
+
+        const year = date.getFullYear();
+
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+
+    // Get tasks for a particular date
+    function getTasksForDate(dateString) {
+
+        // If Flask sends a normal list of tasks
+        if (Array.isArray(rawTasks)) {
+
+            return rawTasks.filter(function (task) {
+                return task[4] === dateString;
+            });
+        }
+
+        // If Flask sends tasks grouped by date
+        if (rawTasks && typeof rawTasks === "object") {
+
+            const dateTasks = rawTasks[dateString];
+
+            if (Array.isArray(dateTasks)) {
+                return dateTasks;
+            }
+        }
+
+        return [];
+    }
+
+
+    // Priority colour class
+    function getPriorityClass(priority) {
+
+        const value = String(priority || "Medium").toLowerCase();
+
+        if (value === "high") {
+            return "high";
+        }
+
+        if (value === "low") {
+            return "low";
+        }
+
+        return "medium";
+    }
+
+
+    // Render the calendar
+    function renderCalendar() {
+
+        const firstDay = new Date(
+            displayedYear,
+            displayedMonth,
+            1
+        );
+
+        const lastDay = new Date(
+            displayedYear,
+            displayedMonth + 1,
+            0
+        );
+
+
+        // Month heading
+        monthTitle.textContent = firstDay.toLocaleDateString(
+            "en-US",
+            {
+                month: "long",
+                year: "numeric"
+            }
+        );
+
+
+        // Clear old date cells
+        calendarDates.innerHTML = "";
+
+
+        // Monday = 0, Tuesday = 1, ... Sunday = 6
+        let startingDay = firstDay.getDay();
+
+        startingDay = (startingDay + 6) % 7;
+
+
+        // Empty cells before the first date
+        for (let i = 0; i < startingDay; i++) {
+
+            const emptyCell = document.createElement("div");
+
+            emptyCell.className =
+                "tm-calendar-day tm-empty-day";
+
+            calendarDates.appendChild(emptyCell);
+        }
+
+
+        // Create all dates of the month
+        for (let day = 1; day <= lastDay.getDate(); day++) {
+
+            const currentDate = new Date(
+                displayedYear,
+                displayedMonth,
+                day
+            );
+
+            const dateString = formatDate(currentDate);
+
+
+            // Date cell
+            const dayCell = document.createElement("div");
+
+            dayCell.className = "tm-calendar-day";
+
+
+            // Highlight today
+            if (dateString === formatDate(today)) {
+
+                dayCell.classList.add("tm-today");
+            }
+
+
+            // Highlight selected date
+            if (dateString === selectedDate) {
+
+                dayCell.classList.add("tm-selected-day");
+            }
+
+
+            // Date number button
+            const dateButton = document.createElement("button");
+
+            dateButton.type = "button";
+
+            dateButton.className = "tm-day-number";
+
+            dateButton.textContent = day;
+
+            dateButton.setAttribute(
+                "aria-label",
+                "Select " + dateString
+            );
+
+
+            // Select date by clicking
+            dateButton.addEventListener("click", function () {
+
+                selectedDate = dateString;
+
+                taskDateInput.value = selectedDate;
+
+                renderCalendar();
+
+                renderSelectedTasks();
+            });
+
+
+            dayCell.appendChild(dateButton);
+
+
+            // Task events container
+            const eventsContainer = document.createElement("div");
+
+            eventsContainer.className = "tm-calendar-events";
+
+
+            // Get tasks for this date
+            const dayTasks = getTasksForDate(dateString);
+
+
+            // Display maximum 3 tasks
+            dayTasks.slice(0, 3).forEach(function (task) {
+
+                const event = document.createElement("div");
+
+                event.className =
+                    "tm-calendar-event " +
+                    getPriorityClass(task[3]);
+
+                event.textContent = task[1];
+
+                event.title = task[1];
+
+                eventsContainer.appendChild(event);
+            });
+
+
+            // Show remaining tasks
+            if (dayTasks.length > 3) {
+
+                const more = document.createElement("small");
+
+                more.className = "tm-more-events";
+
+                more.textContent =
+                    "+" + (dayTasks.length - 3) + " more";
+
+                eventsContainer.appendChild(more);
+            }
+
+
+            dayCell.appendChild(eventsContainer);
+
+            calendarDates.appendChild(dayCell);
+        }
+    }
+
+
+    // Display tasks for selected date
+    function renderSelectedTasks() {
+
+        const selectedDateObject = new Date(
+            selectedDate + "T00:00:00"
+        );
+
+
+        // Selected date heading
+        selectedDateTitle.textContent =
+            selectedDateObject.toLocaleDateString(
+                "en-US",
+                {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                }
+            );
+
+
+        // Update date input
+        taskDateInput.value = selectedDate;
+
+
+        // Get tasks for selected date
+        const dayTasks = getTasksForDate(selectedDate);
+
+
+        selectedDateTasks.innerHTML = "";
+
+
+        // No tasks message
+        if (dayTasks.length === 0) {
+
+            selectedDateTasks.innerHTML =
+                '<p class="empty-small">' +
+                'No tasks scheduled for this date.' +
+                '</p>';
+
+            return;
+        }
+
+
+        // Display selected date tasks
+        dayTasks.forEach(function (task) {
+
+            const row = document.createElement("div");
+
+            row.className = "simple-row";
+
+
+            const taskInfo = document.createElement("div");
+
+
+            const title = document.createElement("strong");
+
+            title.textContent = task[1];
+
+
+            const details = document.createElement("small");
+
+            details.textContent =
+                (task[3] || "Medium") +
+                " priority · " +
+                (task[2] || "Pending");
+
+
+            taskInfo.appendChild(title);
+
+            taskInfo.appendChild(details);
+
+
+            // Edit task link
+            const editLink = document.createElement("a");
+
+            editLink.className = "text-link";
+
+            editLink.textContent = "Edit";
+
+            editLink.href =
+                "/edit/" + encodeURIComponent(task[0]);
+
+
+            row.appendChild(taskInfo);
+
+            row.appendChild(editLink);
+
+
+            selectedDateTasks.appendChild(row);
+        });
+    }
+
+
+    // Previous month button
+    document.getElementById("previousMonth").addEventListener(
+        "click",
+        function () {
+
+            displayedMonth--;
+
+            if (displayedMonth < 0) {
+
+                displayedMonth = 11;
+
+                displayedYear--;
+            }
+
+            renderCalendar();
+        }
+    );
+
+
+    // Next month button
+    document.getElementById("nextMonth").addEventListener(
+        "click",
+        function () {
+
+            displayedMonth++;
+
+            if (displayedMonth > 11) {
+
+                displayedMonth = 0;
+
+                displayedYear++;
+            }
+
+            renderCalendar();
+        }
+    );
+
+
+    // Today button
+    document.getElementById("currentMonth").addEventListener(
+        "click",
+        function () {
+
+            displayedYear = today.getFullYear();
+
+            displayedMonth = today.getMonth();
+
+            selectedDate = formatDate(today);
+
+            renderCalendar();
+
+            renderSelectedTasks();
+        }
+    );
+
+
+    // Select date using the browser date picker
+    taskDateInput.addEventListener("change", function () {
+
+        if (!this.value) {
+            return;
+        }
+
+        selectedDate = this.value;
+
+
+        // Read year and month directly from selected date
+        const parts = selectedDate.split("-");
+
+        displayedYear = Number(parts[0]);
+
+        displayedMonth = Number(parts[1]) - 1;
+
+
+        renderCalendar();
+
+        renderSelectedTasks();
+    });
+
+
+    // Initial display
+    renderCalendar();
+
+    renderSelectedTasks();
+
+});
+</script>
+
+</body>
+</html>

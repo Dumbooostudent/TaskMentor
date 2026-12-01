@@ -1,0 +1,15 @@
+# Never commit user data or secrets
+todo.db
+*.db
+uploads/
+.secret_key
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Backups
+static/style_backup.css

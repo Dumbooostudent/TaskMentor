@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>Create Account | TaskMentor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="tm-wave-auth">
+
+    <main class="tm-wave-card">
+
+        <header class="tm-wave-hero">
+            <a href="{{ url_for('login') }}" class="tm-wave-brand">
+                <span class="tm-wave-logo">T</span>
+                TaskMentor
+            </a>
+
+            <div class="tm-wave-title">
+                <span>GET STARTED</span>
+                <h1>Create<br>Account</h1>
+                <p>Let's organize your day together.</p>
+            </div>
+
+            <div class="tm-wave-decoration tm-wave-decoration-one"></div>
+            <div class="tm-wave-decoration tm-wave-decoration-two"></div>
+        </header>
+
+        <section class="tm-wave-content">
+
+            {% if error %}
+                <div class="tm-wave-error">{{ error }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+                {% if add_mode %}<input type="hidden" name="add" value="1">{% endif %}
+
+                <div class="tm-wave-field">
+                    <label for="username">Username</label>
+                    <div class="tm-wave-input">
+                        <span class="tm-field-icon">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M4 21a8 8 0 0 1 16 0"/>
+                            </svg>
+                        </span>
+                        <input type="text" id="username" name="username"
+                               placeholder="Enter your username"
+                               autocomplete="username" required>
+                    </div>
+                </div>
+
+                <div class="tm-wave-field">
+                    <label for="email">Email address</label>
+                    <div class="tm-wave-input">
+                        <span class="tm-field-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <path d="m3 7 9 6 9-6"/>
+                            </svg>
+                        </span>
+                        <input type="email" id="email" name="email"
+                               placeholder="Enter your email"
+                               autocomplete="email" required>
+                    </div>
+                </div>
+
+                <div class="tm-wave-field">
+                    <label for="password">Password</label>
+                    <div class="tm-wave-input">
+                        <span class="tm-field-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="4" y="10" width="16" height="11" rx="2"/>
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                            </svg>
+                        </span>
+
+                        <input type="password" id="password" name="password"
+                               placeholder="Create a password (8+ characters)"
+                               minlength="8" autocomplete="new-password" required>
+
+                        <button type="button" class="tm-wave-eye"
+                                id="togglePassword" aria-label="Show password"
+                                aria-pressed="false">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <small class="tm-wave-hint">Use at least 8 characters.</small>
+                </div>
+
+                <button type="submit" class="tm-wave-submit">
+                    Create Account <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="tm-wave-divider"><span>ALREADY A MEMBER?</span></div>
+
+            {% if add_mode %}
+            <a href="{{ url_for('add_account') }}" class="tm-wave-secondary">
+                Add an existing account instead
+            </a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="tm-wave-secondary">
+                Log in to your account
+            </a>
+            {% endif %}
+
+        </section>
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+            passwordInput.type = isHidden ? "text" : "password";
+
+            togglePassword.setAttribute(
+                "aria-label", isHidden ? "Hide password" : "Show password"
+            );
+            togglePassword.setAttribute("aria-pressed", String(isHidden));
+
+            togglePassword.innerHTML = isHidden
+                ? `<svg viewBox="0 0 24 24">
+                    <path d="M3 3l18 18"/>
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8"/>
+                    <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+                   </svg>`
+                : `<svg viewBox="0 0 24 24">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                   </svg>`;
+        });
+    </script>
+
+</body>
+</html>

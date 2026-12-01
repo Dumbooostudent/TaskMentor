@@ -1,0 +1,8 @@
+<script>
+    /* Apply the saved theme before the page paints (no white/dark flash). */
+    try {
+        if (localStorage.getItem("taskmentor-theme") === "dark") {
+            document.body.classList.add("dark-mode", "tm-dark-dashboard");
+        }
+    } catch (e) {}
+</script>

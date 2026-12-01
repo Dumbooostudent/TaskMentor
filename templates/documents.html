@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>Documents | TaskMentor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+<div class="inner-page-wrap">
+
+    <div class="inner-page-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span> TaskMentor
+        </a>
+        {% include '_header_actions.html' %}
+    </div>
+
+    <section class="page-intro">
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <h1>Documents</h1>
+        <p class="muted">Keep your important files and notes together.</p>
+    </section>
+
+    <!-- Upload and note forms -->
+    <div class="document-forms">
+
+        <section class="panel">
+            <h2>Upload a file</h2>
+            <p class="muted">
+                PDF, Word, text, image, Excel or PowerPoint · Maximum 10 MB
+            </p>
+
+            <form action="{{ url_for('upload_document') }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="stacked-form">
+
+                <label>Document title (optional)</label>
+                <input type="text" name="title"
+                       placeholder="Give your file a title">
+
+                <label>Select file</label>
+                <input type="file" name="file"
+                       accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.xlsx,.pptx"
+                       required>
+
+                <button class="primary-button" type="submit">
+                    ↑ Upload file
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Create a note</h2>
+            <p class="muted">Save a quick note inside TaskMentor.</p>
+
+            <form action="{{ url_for('create_note') }}"
+                  method="POST"
+                  class="stacked-form">
+
+                <label>Note title</label>
+                <input type="text" name="title"
+                       placeholder="e.g. Meeting notes" required>
+
+                <label>Note content</label>
+                <textarea name="content" rows="5"
+                          placeholder="Write your note..." required></textarea>
+
+                <button class="primary-button" type="submit">
+                    + Save note
+                </button>
+            </form>
+        </section>
+
+    </div>
+
+    <!-- Document library -->
+    <section class="panel document-library">
+
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">YOUR COLLECTION</p>
+                <h2>Saved documents and notes</h2>
+            </div>
+        </div>
+
+        <!-- Search bar -->
+        <form action="{{ url_for('documents') }}"
+              method="GET"
+              class="tm-doc-search">
+
+            <input
+                type="search"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search by title, filename or note content..."
+            >
+
+            <button class="primary-button" type="submit">
+                Search
+            </button>
+
+            {% if search %}
+                <a class="cancel-link"
+                   href="{{ url_for('documents') }}">
+                    Clear
+                </a>
+            {% endif %}
+        </form>
+
+        <div class="document-list">
+
+            {% for item in documents %}
+
+                <article class="document-row">
+
+                    <div class="document-symbol">
+                        {% if item[3] == 'note' %}
+                            ✎
+                        {% else %}
+                            ▤
+                        {% endif %}
+                    </div>
+
+                    <div class="document-details">
+
+                        <h3>{{ item[2] }}</h3>
+
+                        {% if item[3] == 'note' %}
+
+                            <p>Saved note</p>
+
+                            <details>
+                                <summary>Read note</summary>
+                                <p class="note-content">{{ item[6] }}</p>
+                            </details>
+
+                        {% else %}
+
+                            <p>{{ item[4] }}</p>
+
+                        {% endif %}
+
+                        <small class="tm-doc-date">
+                            Added: {{ item[7] }}
+                        </small>
+
+                    </div>
+
+                    <div class="document-actions">
+
+                        {% if item[3] == 'file' %}
+
+                            <a class="text-link"
+                               href="{{ url_for('download_document', id=item[0]) }}">
+                                Download
+                            </a>
+
+                        {% else %}
+
+                            <a class="text-link"
+                               href="{{ url_for('edit_note', id=item[0]) }}">
+                                Edit
+                            </a>
+
+                        {% endif %}
+
+                        <form action="{{ url_for('delete_document', id=item[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Delete this item?')">
+
+                            <button class="delete-project" type="submit">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <p class="empty-small">
+                    {% if search %}
+                        No results found for "{{ search }}".
+                    {% else %}
+                        No documents or notes yet. Add your first one above.
+                    {% endif %}
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <a class="cancel-link" href="{{ url_for('home') }}">
+        ← Back to dashboard
+    </a>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

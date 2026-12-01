@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMentor | Offline</title>
+    <style>
+        body { font-family: system-ui, sans-serif; display: grid; place-items: center;
+               min-height: 100vh; margin: 0; background: #f6f7fb; color: #1f2430; text-align: center; padding: 24px; }
+        .card { background: #fff; border-radius: 18px; padding: 32px 28px; max-width: 340px;
+                box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+        h1 { font-size: 1.3rem; margin: 0 0 8px; }
+        p { margin: 0 0 20px; color: #5b6475; }
+        button { background: #6d5dfc; color: #fff; border: 0; border-radius: 12px;
+                 padding: 12px 22px; font-size: 1rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>You're offline</h1>
+        <p>TaskMentor needs an internet connection to load your tasks. Check your connection and try again.</p>
+        <button onclick="location.reload()">Try again</button>
+    </div>
+</body>
+</html>

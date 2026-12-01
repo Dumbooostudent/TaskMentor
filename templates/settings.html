@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>Settings | TaskMentor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+<div class="inner-page-wrap">
+
+    <div class="inner-page-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span> TaskMentor
+        </a>
+        {% include '_header_actions.html' %}
+    </div>
+
+    <section class="page-intro">
+        <p class="eyebrow">PREFERENCES</p>
+        <h1>Settings</h1>
+        <p class="muted">Manage your account and personalize your workspace.</p>
+    </section>
+
+    {% if message %}
+    <div class="tm-settings-message {{ message_type }}">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <!-- Profile settings -->
+    <section class="panel tm-settings-panel">
+        <div class="tm-settings-heading">
+            <div class="tm-settings-icon">♙</div>
+            <div>
+                <h2>Profile details</h2>
+                <p class="muted">Update your personal account information.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('settings') }}"
+              method="POST"
+              class="stacked-form">
+
+            <input type="hidden" name="action" value="profile">
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   value="{{ user[0] }}" required>
+
+            <label>Email address</label>
+            <input type="email" name="email"
+                   value="{{ user[1] }}" required>
+
+            <button class="primary-button" type="submit">
+                Save Profile
+            </button>
+        </form>
+    </section>
+
+    <!-- Password settings -->
+    <section class="panel tm-settings-panel">
+        <div class="tm-settings-heading">
+            <div class="tm-settings-icon">⌑</div>
+            <div>
+                <h2>Change password</h2>
+                <p class="muted">Keep your account secure with a new password.</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('settings') }}"
+              method="POST"
+              class="stacked-form">
+
+            <input type="hidden" name="action" value="password">
+
+            <label>Current password</label>
+            <input type="password" name="current_password"
+                   placeholder="Enter current password" required>
+
+            <label>New password</label>
+            <input type="password" name="new_password"
+                   placeholder="At least 8 characters"
+                   minlength="8" required>
+
+            <label>Confirm new password</label>
+            <input type="password" name="confirm_password"
+                   placeholder="Enter new password again"
+                   minlength="8" required>
+
+            <button class="primary-button" type="submit">
+                Update Password
+            </button>
+        </form>
+    </section>
+
+    <!-- Appearance settings -->
+    <section class="panel tm-settings-panel">
+        <div class="tm-settings-heading">
+            <div class="tm-settings-icon">◐</div>
+            <div>
+                <h2>Appearance</h2>
+                <p class="muted">Choose how TaskMentor looks on your device.</p>
+            </div>
+        </div>
+
+        <div class="tm-settings-appearance">
+            <div>
+                <strong>Theme preference</strong>
+                <p class="muted">
+                    Switch between light and dark mode using the button at the top.
+                    Your preference is saved in this browser.
+                </p>
+            </div>
+
+            <button id="themeToggleSettings"
+                    class="theme-toggle"
+                    type="button">
+                Change Theme
+            </button>
+        </div>
+    </section>
+
+    <!-- Account information -->
+    <section class="panel tm-settings-panel">
+        <div class="tm-settings-heading">
+            <div class="tm-settings-icon">ⓘ</div>
+            <div>
+                <h2>Account information</h2>
+                <p class="muted">Your current TaskMentor account.</p>
+            </div>
+        </div>
+
+        <div class="tm-settings-info">
+            <div>
+                <span class="muted">Username</span>
+                <strong>{{ user[0] }}</strong>
+            </div>
+
+            <div>
+                <span class="muted">Email address</span>
+                <strong>{{ user[1] }}</strong>
+            </div>
+
+            <div>
+                <span class="muted">Account status</span>
+                <strong>Active</strong>
+            </div>
+        </div>
+    </section>
+
+    <a class="cancel-link" href="{{ url_for('home') }}">
+        ← Back to dashboard
+    </a>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const topToggle = document.getElementById("themeToggle");
+    const settingsToggle = document.getElementById("themeToggleSettings");
+
+    if (settingsToggle && topToggle) {
+        settingsToggle.addEventListener("click", function () {
+            topToggle.click();
+        });
+    }
+});
+</script>
+
+</body>
+</html>

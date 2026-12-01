@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>My Tasks | TaskMentor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+<div class="inner-page-wrap">
+
+    <div class="inner-page-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span> TaskMentor
+        </a>
+        {% include '_header_actions.html' %}
+    </div>
+
+    <section class="page-intro">
+        <p class="eyebrow">ALL YOUR WORK</p>
+        <h1>My Tasks</h1>
+        <p class="muted">Search, organize and manage all your tasks.</p>
+    </section>
+
+    <!-- Search and filters -->
+    <section class="tm-task-filter-panel">
+        <form method="GET" action="{{ url_for('my_tasks') }}" class="tm-task-filter-form">
+
+            <div class="tm-task-search">
+                <label for="taskSearch">Search tasks</label>
+                <input
+                    type="text"
+                    id="taskSearch"
+                    name="search"
+                    placeholder="Search by task title..."
+                    value="{{ search }}"
+                >
+            </div>
+
+            <div class="tm-task-filter">
+                <label for="statusFilter">Status</label>
+                <select name="status" id="statusFilter">
+                    <option value="All" {% if status_filter == 'All' %}selected{% endif %}>All Status</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+
+            <div class="tm-task-filter">
+                <label for="priorityFilter">Priority</label>
+                <select name="priority" id="priorityFilter">
+                    <option value="All" {% if priority_filter == 'All' %}selected{% endif %}>All Priorities</option>
+                    <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option>
+                    <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option>
+                </select>
+            </div>
+
+            <div class="tm-task-filter">
+                <label for="sortFilter">Sort by</label>
+                <select name="sort" id="sortFilter">
+                    <option value="priority" {% if sort == 'priority' %}selected{% endif %}>Priority</option>
+                    <option value="due_date" {% if sort == 'due_date' %}selected{% endif %}>Due Date</option>
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+                </select>
+            </div>
+
+            <div class="tm-task-filter-actions">
+                <button type="submit" class="primary-button">Apply Filters</button>
+                <a href="{{ url_for('my_tasks') }}" class="cancel-link">Reset</a>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- Task list -->
+    <section class="panel tm-my-tasks-panel">
+
+        <div class="tm-my-tasks-heading">
+            <div>
+                <h2>Your Tasks</h2>
+                <p class="muted">{{ tasks|length }} task(s) found</p>
+            </div>
+        </div>
+
+        <div class="simple-list">
+
+            {% for task in tasks %}
+
+                <div class="simple-row task-simple-row tm-task-row">
+
+                    <div class="tm-task-details">
+                        <strong>{{ task[1] }}</strong>
+
+                        <div class="tm-task-meta">
+                            <span>{{ task[6] or 'Personal' }}</span>
+                            <span class="tm-priority-{{ (task[3] or 'low')|lower }}">
+                                {{ task[3] or 'Low' }} Priority
+                            </span>
+                            <span class="tm-status-{{ (task[2] or 'pending')|lower|replace(' ', '-') }}">
+                                {{ task[2] }}
+                            </span>
+                        </div>
+
+                        <small>Due: {{ task[4] or 'Not set' }}</small>
+                    </div>
+
+                    <div class="document-actions tm-task-actions">
+
+                        {% if task[2] == 'Pending' %}
+                            <a class="complete-link"
+                               href="{{ url_for('complete', id=task[0]) }}">
+                                ✓ Complete
+                            </a>
+                        {% endif %}
+
+                        <a class="text-link"
+                           href="{{ url_for('edit', id=task[0]) }}">
+                            Edit
+                        </a>
+
+                        <a class="delete-project"
+                           href="{{ url_for('delete', id=task[0]) }}"
+                           onclick="return confirm('Delete this task?')">
+                            Delete
+                        </a>
+
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="tm-no-tasks">
+                    <span>✦</span>
+                    <h3>No tasks found</h3>
+                    <p>Try changing your search or filters.</p>
+                    <a href="{{ url_for('my_tasks') }}" class="text-link">Clear filters</a>
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <a class="cancel-link" href="{{ url_for('home') }}">
+        ← Back to dashboard
+    </a>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: taskmentor
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATA_DIR
+        value: /var/data
+    # SQLite + uploads need a persistent disk (paid instance on Render).
+    disk:
+      name: taskmentor-data
+      mountPath: /var/data
+      sizeGB: 1

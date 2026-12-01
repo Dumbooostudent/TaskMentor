@@ -1,0 +1,139 @@
+{# Shared header: theme icon + profile menu with account switching. Used on every page. #}
+{% set avatar_colors = ['#4935a5', '#0f8b75', '#c2410c', '#be185d', '#1d4ed8'] %}
+
+<div class="tm-header-actions">
+
+    <!-- THEME BUTTON -->
+    <button type="button"
+            id="themeToggle"
+            class="tm-theme-btn"
+            aria-label="Switch to dark mode"
+            title="Change theme">
+        <svg class="tm-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+        </svg>
+        <svg class="tm-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/>
+        </svg>
+    </button>
+
+    {% if session.user_id %}
+    <!-- PROFILE -->
+    <div class="tm-profile-wrapper">
+
+        <button type="button"
+                id="tmProfileButton"
+                class="tm-profile-link"
+                style="background: {{ avatar_colors[session.user_id % 5] }}"
+                aria-label="Open profile"
+                aria-expanded="false">
+            <span class="tm-profile-initial">{{ session.username[0]|upper }}</span>
+        </button>
+
+        <div id="tmProfilePanel" class="tm-profile-panel" hidden>
+
+            <div class="tm-profile-cover"></div>
+
+            <div class="tm-profile-info">
+                <div class="tm-profile-avatar"
+                     style="background: {{ avatar_colors[session.user_id % 5] }}">
+                    {{ session.username[0]|upper }}
+                </div>
+                <h3>{{ session.username }}</h3>
+                <p>{{ current_account.email if current_account else '' }}</p>
+            </div>
+
+            <div class="tm-profile-divider"></div>
+
+            <!-- CHANGE ACCOUNT -->
+            <button type="button"
+                    id="tmSwitchToggle"
+                    class="tm-profile-option tm-switch-toggle"
+                    aria-expanded="false"
+                    aria-controls="tmAccountList">
+                <span>⇄</span>
+                <span>Change Account</span>
+                <span class="tm-option-count">{{ linked_accounts|length }}</span>
+                <span class="tm-option-arrow">›</span>
+            </button>
+
+            <div id="tmAccountList" class="tm-account-list" hidden>
+
+                {% for acct in linked_accounts %}
+                    {% if acct.id == session.user_id %}
+                    <div class="tm-account-row tm-account-current">
+                        <span class="tm-account-avatar"
+                              style="background: {{ avatar_colors[acct.id % 5] }}">{{ acct.username[0]|upper }}</span>
+                        <span class="tm-account-text">
+                            <strong>{{ acct.username }}</strong>
+                            <small>{{ acct.email }}</small>
+                        </span>
+                        <span class="tm-account-check" title="Signed in">✓</span>
+                    </div>
+                    {% else %}
+                    <div class="tm-account-row">
+                        <form method="POST"
+                              action="{{ url_for('switch_account', id=acct.id) }}"
+                              class="tm-account-switch-form">
+                            <button type="submit" class="tm-account-btn">
+                                <span class="tm-account-avatar"
+                                      style="background: {{ avatar_colors[acct.id % 5] }}">{{ acct.username[0]|upper }}</span>
+                                <span class="tm-account-text">
+                                    <strong>{{ acct.username }}</strong>
+                                    <small>{{ acct.email }}</small>
+                                </span>
+                            </button>
+                        </form>
+                        <form method="POST"
+                              action="{{ url_for('remove_account', id=acct.id) }}"
+                              onsubmit="return confirm('Remove {{ acct.username }} from this browser? You can add it again later.');">
+                            <button type="submit"
+                                    class="tm-account-remove"
+                                    title="Remove account"
+                                    aria-label="Remove {{ acct.username }}">×</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                {% if can_add_account %}
+                <a href="{{ url_for('add_account') }}" class="tm-account-add">
+                    <span class="tm-account-add-icon">＋</span>
+                    <span>Add another account</span>
+                </a>
+                {% else %}
+                <p class="tm-account-limit">
+                    You can link up to {{ max_accounts }} accounts.
+                </p>
+                {% endif %}
+
+            </div>
+
+            <a href="{{ url_for('settings') }}" class="tm-profile-option">
+                <span>⚙</span>
+                <span>Account settings</span>
+                <span class="tm-option-arrow">›</span>
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="tm-profile-option tm-logout-option">
+                <span>↪</span>
+                <span>{{ 'Sign out of this account' if linked_accounts|length > 1 else 'Logout' }}</span>
+                <span class="tm-option-arrow">›</span>
+            </a>
+
+            {% if linked_accounts|length > 1 %}
+            <a href="{{ url_for('logout_all') }}"
+               class="tm-profile-option tm-logout-option">
+                <span>⏻</span>
+                <span>Sign out of all accounts</span>
+                <span class="tm-option-arrow">›</span>
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endif %}
+
+</div>

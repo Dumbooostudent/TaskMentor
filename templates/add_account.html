@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>Add account | TaskMentor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+<div class="inner-page-wrap">
+
+    <div class="inner-page-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span> TaskMentor
+        </a>
+        {% include '_header_actions.html' %}
+    </div>
+
+    <section class="page-intro">
+        <p class="eyebrow">ACCOUNTS</p>
+        <h1>Add another account</h1>
+        <p class="muted">
+            Sign in to another TaskMentor account to switch between them
+            without logging out. You have {{ linked_accounts|length }} of
+            {{ max_accounts }} accounts linked.
+        </p>
+    </section>
+
+    {% if error %}
+    <div class="tm-settings-message error">{{ error }}</div>
+    {% endif %}
+
+    <section class="panel form-page-panel">
+        <form action="{{ url_for('add_account') }}" method="POST" class="stacked-form">
+
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="name@example.com"
+                   autocomplete="email" required autofocus>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Enter that account's password"
+                   autocomplete="current-password" required>
+
+            <button class="primary-button" type="submit">Add account</button>
+        </form>
+
+        <p class="tm-add-account-alt">
+            Don't have another account yet?
+            <a href="{{ url_for('register', add=1) }}">Create a new account</a>
+        </p>
+    </section>
+
+    <a class="cancel-link" href="{{ url_for('home') }}">← Back to dashboard</a>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

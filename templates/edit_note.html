@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include '_pwa_head.html' %}
+    <title>Edit Note | TaskMentor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="inner-page">
+{% include '_theme_boot.html' %}
+<div class="inner-page-wrap">
+
+    <div class="inner-page-header">
+        <a class="brand" href="{{ url_for('home') }}">
+            <span class="brand-mark">✦</span> TaskMentor
+        </a>
+        {% include '_header_actions.html' %}
+    </div>
+
+    <section class="page-intro">
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <h1>Edit Note</h1>
+        <p class="muted">Make changes to your saved note.</p>
+    </section>
+
+    <section class="panel">
+        <form action="{{ url_for('edit_note', id=note[0]) }}"
+              method="POST"
+              class="stacked-form">
+
+            <label for="title">Note title</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                value="{{ note[1] }}"
+                required
+            >
+
+            <label for="content">Note content</label>
+            <textarea
+                id="content"
+                name="content"
+                rows="9"
+                required
+            >{{ note[2] }}</textarea>
+
+            <div class="tm-note-edit-actions">
+                <button class="primary-button" type="submit">
+                    Save Changes
+                </button>
+
+                <a class="cancel-link"
+                   href="{{ url_for('documents') }}">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </section>
+
+    <a class="cancel-link" href="{{ url_for('documents') }}">
+        ← Back to Documents
+    </a>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
